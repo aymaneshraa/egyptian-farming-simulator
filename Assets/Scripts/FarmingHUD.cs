@@ -5,6 +5,7 @@ public class FarmingHUD : MonoBehaviour
     private GUIStyle style;
     private static string message="مرحباً بك في مزرعتك المصرية";
     private static float timer;
+    private bool marketOpen;
     public static float MobileHorizontal { get; private set; }
     public static float MobileVertical { get; private set; }
     public static bool MobileInteract;
@@ -37,7 +38,25 @@ public class FarmingHUD : MonoBehaviour
         if(GUI.Button(new Rect(142*s,y,w,h),"أرز"))FarmingWorld.Instance.SelectCrop(2);
         if(GUI.Button(new Rect(208*s,y,w,h),"قطن"))FarmingWorld.Instance.SelectCrop(3);
         if(timer>0)GUI.Box(new Rect(Screen.width*.25f,12*s,Screen.width*.5f,42*s),message,style);
+        if(GUI.Button(new Rect(Screen.width-245*s,Screen.height-60*s,110*s,45*s),"السوق"))marketOpen=!marketOpen;
         if(GUI.Button(new Rect(Screen.width-125*s,Screen.height-60*s,110*s,45*s),"حفظ")){FarmingWorld.Instance.SaveGame();SetMessage("تم حفظ تقدم المزرعة.");}
+        if(marketOpen)
+        {
+            float panelW=300*s,panelH=250*s;
+            Rect panel=new Rect(Screen.width-panelW-12*s,12*s,panelW,panelH);
+            GUI.Box(panel,"سوق المحاصيل - الأسعار بالجنيه");
+            string[] names={"القمح","الذرة","الأرز","القطن"};
+            for(int i=0;i<4;i++)
+            {
+                FarmingPlot.Crop crop=(FarmingPlot.Crop)i;
+                float rowY=panel.y+42*s+i*43*s;
+                GUI.Label(new Rect(panel.x+12*s,rowY,100*s,35*s),names[i],style);
+                GUI.Label(new Rect(panel.x+112*s,rowY,85*s,35*s),"بذور: "+FarmMarketSystem.GetSeedPrice(crop),style);
+                GUI.Label(new Rect(panel.x+200*s,rowY,90*s,35*s),"بيع: "+FarmMarketSystem.GetSellPrice(crop),style);
+                if(GUI.Button(new Rect(panel.x+12*s,rowY+25*s,276*s,18*s),"اختيار "+names[i]))
+                    FarmingWorld.Instance.SelectCrop(i);
+            }
+        }
 
         if(Application.isMobilePlatform)
         {
