@@ -53,8 +53,7 @@ public class FarmingHUD : MonoBehaviour
                 GUI.Label(new Rect(panel.x+12*s,rowY,100*s,35*s),names[i],style);
                 GUI.Label(new Rect(panel.x+112*s,rowY,85*s,35*s),"بذور: "+FarmMarketSystem.GetSeedPrice(crop),style);
                 GUI.Label(new Rect(panel.x+200*s,rowY,90*s,35*s),"بيع: "+FarmMarketSystem.GetSellPrice(crop),style);
-                if(GUI.Button(new Rect(panel.x+12*s,rowY+25*s,276*s,18*s),"اختيار "+names[i]))
-                    FarmingWorld.Instance.SelectCrop(i);
+
             }
         }
 
