@@ -14,7 +14,7 @@ public class FarmingPlot : MonoBehaviour {
  }
  private void Update(){if(stage!=Stage.Watered)return;growth+=Time.deltaTime;if(cropVisual){float p=GrowthProgress;cropVisual.localScale=new Vector3(.8f,Mathf.Lerp(.2f,1.7f,p),.8f);cropVisual.localPosition=new Vector3(0,.15f+cropVisual.localScale.y*.5f,0);}if(growth>=growthSeconds){stage=Stage.Ready;Refresh();}}
  public void SetCrop(Crop selected){if(stage==Stage.Unprepared||stage==Stage.Prepared)crop=selected;}
- public void Restore(Stage savedStage,Crop savedCrop,float savedProgress){stage=savedStage;crop=savedCrop;growth=Mathf.Clamp01(savedProgress)*growthSeconds;if(stage==Stage.Watered||stage==Stage.Ready)CreateCropVisual();Refresh();}
+ public void Restore(Stage savedStage,Crop savedCrop,float savedProgress){stage=savedStage;crop=savedCrop;growthSeconds=crop==Crop.Rice?40f:crop==Crop.Cotton?35f:crop==Crop.Corn?30f:25f;growth=Mathf.Clamp01(savedProgress)*growthSeconds;if(stage==Stage.Watered||stage==Stage.Ready)CreateCropVisual();Refresh();}
  private void CreateCropVisual(){if(cropVisual)return;GameObject v=GameObject.CreatePrimitive(PrimitiveType.Cube);v.name=crop+" Crop";v.transform.SetParent(transform);v.transform.localPosition=new Vector3(0,.3f,0);v.transform.localScale=new Vector3(.8f,.3f,.8f);Collider c=v.GetComponent<Collider>();if(c)Destroy(c);cropVisual=v.transform;v.GetComponent<Renderer>().material.color=crop==Crop.Wheat?new Color(.55f,.62f,.15f):new Color(.18f,.48f,.16f);}
  private void Refresh(){if(!plotRenderer)return;plotRenderer.material.color=stage==Stage.Ready?new Color(.85f,.72f,.18f):stage==Stage.Watered?new Color(.18f,.48f,.2f):stage==Stage.Planted?new Color(.35f,.25f,.12f):stage==Stage.Prepared?new Color(.48f,.32f,.18f):new Color(.28f,.22f,.14f);}
 }
