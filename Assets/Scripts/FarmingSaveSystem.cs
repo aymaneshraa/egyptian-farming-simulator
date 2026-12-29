@@ -1,0 +1,8 @@
+using System; using System.IO; using UnityEngine;
+[Serializable] public class FarmingSaveData {public int money;public int selectedCrop;public PlotSaveData[] plots;}
+[Serializable] public class PlotSaveData {public int stage;public int crop;public float progress;}
+public static class FarmingSaveSystem {
+ private static string SavePath=>Path.Combine(Application.persistentDataPath,"egyptian_farm_save.json");
+ public static void Save(FarmingWorld w){if(!w)return;var plots=UnityEngine.Object.FindObjectsOfType<FarmingPlot>();var d=new FarmingSaveData{money=w.Money,selectedCrop=(int)w.SelectedCrop,plots=new PlotSaveData[plots.Length]};for(int i=0;i<plots.Length;i++)d.plots[i]=new PlotSaveData{stage=(int)plots[i].CurrentStage,crop=(int)plots[i].CurrentCrop,progress=plots[i].GrowthProgress};try{File.WriteAllText(SavePath,JsonUtility.ToJson(d,true));}catch(Exception e){Debug.LogError("Farm save failed: "+e.Message);}}
+ public static void Load(FarmingWorld w){if(!File.Exists(SavePath))return;try{var d=JsonUtility.FromJson<FarmingSaveData>(File.ReadAllText(SavePath));if(d==null)return;w.Money=Mathf.Max(0,d.money);w.SelectedCrop=(FarmingPlot.Crop)Mathf.Clamp(d.selectedCrop,0,3);var plots=UnityEngine.Object.FindObjectsOfType<FarmingPlot>();if(d.plots==null)return;for(int i=0;i<Mathf.Min(plots.Length,d.plots.Length);i++){var p=d.plots[i];plots[i].Restore((FarmingPlot.Stage)Mathf.Clamp(p.stage,0,4),(FarmingPlot.Crop)Mathf.Clamp(p.crop,0,3),p.progress);}}catch(Exception e){Debug.LogError("Farm load failed: "+e.Message);}}
+}
