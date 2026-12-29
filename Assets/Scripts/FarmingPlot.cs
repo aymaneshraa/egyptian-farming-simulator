@@ -12,6 +12,7 @@ public class FarmingPlot : MonoBehaviour
     private Renderer plotRenderer;
 
     public Stage CurrentStage => stage;
+    public Crop CurrentCrop => crop;
 
     private void Awake()
     {
@@ -64,7 +65,12 @@ public class FarmingPlot : MonoBehaviour
         }
     }
 
-    public void SetCrop(Crop selected) { crop = selected; }
+    public void SetCrop(Crop selected)
+    {
+        // Do not change the crop after seeds have been planted.
+        if (stage == Stage.Unprepared || stage == Stage.Prepared)
+            crop = selected;
+    }
 
     private void Refresh()
     {
