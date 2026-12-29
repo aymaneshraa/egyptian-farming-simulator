@@ -1,27 +1,8 @@
 using UnityEngine;
-public class TractorVehicle : MonoBehaviour
-{
-    public float speed = 7f;
-    public float turnSpeed = 75f;
-    public bool IsDriven { get; private set; }
-    private Transform driver;
-    public void ToggleDriver(Transform farmer)
-    {
-        if (!IsDriven) { driver = farmer; IsDriven = true; farmer.gameObject.SetActive(false); }
-        else ExitVehicle();
-    }
-    private void ExitVehicle()
-    {
-        IsDriven = false;
-        if (driver) { driver.position = transform.position + transform.right * 2f + Vector3.up; driver.gameObject.SetActive(true); }
-        driver = null;
-    }
-    private void Update()
-    {
-        if (!IsDriven) return;
-        if (Input.GetKeyDown(KeyCode.Return)) { ExitVehicle(); return; }
-        float v = Input.GetAxis("Vertical"), h = Input.GetAxis("Horizontal");
-        transform.Rotate(0f, h * turnSpeed * Time.deltaTime, 0f);
-        transform.position += transform.forward * (v * speed * Time.deltaTime);
-    }
+public class TractorVehicle : MonoBehaviour {
+ public float speed=7f;public float turnSpeed=75f;public bool IsDriven{get;private set;}public bool CultivatorEnabled{get;private set;}private Transform driver;private float plowTimer;
+ public void ToggleDriver(Transform farmer){if(!IsDriven){if(Vector3.Distance(farmer.position,transform.position)>4.5f)return;driver=farmer;IsDriven=true;farmer.gameObject.SetActive(false);}else ExitVehicle();}
+ public void ToggleCultivator(){if(!IsDriven)return;CultivatorEnabled=!CultivatorEnabled;FarmingHUD.SetMessage(CultivatorEnabled?"المحراث يعمل: قد فوق الأرض لحرثها.":"تم رفع المحراث.");}
+ private void ExitVehicle(){IsDriven=false;CultivatorEnabled=false;if(driver){driver.position=transform.position+transform.right*2.5f+Vector3.up;driver.gameObject.SetActive(true);}driver=null;if(FarmingWorld.Instance)FarmingWorld.Instance.SaveGame();}
+ private void Update(){if(!IsDriven)return;if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.E)){ExitVehicle();return;}if(Input.GetKeyDown(KeyCode.F))ToggleCultivator();float v=Input.GetAxis("Vertical"),h=Input.GetAxis("Horizontal");transform.Rotate(0,h*turnSpeed*Time.deltaTime,0);transform.position+=transform.forward*v*speed*Time.deltaTime;if(CultivatorEnabled&&Mathf.Abs(v)>.1f){plowTimer-=Time.deltaTime;if(plowTimer<=0){plowTimer=.2f;Vector3 center=transform.position+transform.forward*2.3f;foreach(Collider hit in Physics.OverlapSphere(center,2.2f)){FarmingPlot p=hit.GetComponent<FarmingPlot>();if(p&&p.Plow()){FarmingHUD.SetMessage("تم حرث قطعة أرض جديدة.");if(FarmingWorld.Instance)FarmingWorld.Instance.SaveGame();}}}}}
 }
