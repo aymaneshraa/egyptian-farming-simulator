@@ -11,7 +11,7 @@ public class TractorVehicle : MonoBehaviour
 
     public bool IsDriven { get; private set; }
     public bool CultivatorEnabled { get; private set; }
-    public enum ImplementMode { Plow, Seeder, Harvester }
+    public enum ImplementMode { Plow, Seeder, Irrigator, Harvester }
     public ImplementMode CurrentImplement { get; private set; }
 
     private Transform driver;
@@ -120,7 +120,7 @@ public class TractorVehicle : MonoBehaviour
 
     public void CycleImplement()
     {
-        CurrentImplement=(ImplementMode)(((int)CurrentImplement+1)%3);
+        CurrentImplement=(ImplementMode)(((int)CurrentImplement+1)%4);
         FarmingHUD.SetMessage("المعدة المختارة: "+GetImplementName());
     }
 
@@ -129,6 +129,7 @@ public class TractorVehicle : MonoBehaviour
         switch(CurrentImplement)
         {
             case ImplementMode.Seeder:return "ماكينة زراعة البذور";
+            case ImplementMode.Irrigator:return "ماكينة الري";
             case ImplementMode.Harvester:return "ماكينة الحصاد";
             default:return "المحراث";
         }
@@ -187,11 +188,13 @@ public class TractorVehicle : MonoBehaviour
                         changed=plot.Plow();
                     else if(CurrentImplement==ImplementMode.Seeder)
                         changed=plot.MachinePlant(ref FarmingWorld.Instance.Money,FarmingWorld.Instance.SelectedCrop);
+                    else if(CurrentImplement==ImplementMode.Irrigator)
+                        changed=plot.MachineWater(ref FarmingWorld.Instance.WaterLiters);
                     else if(CurrentImplement==ImplementMode.Harvester)
                         changed=plot.MachineHarvest(ref FarmingWorld.Instance.Money);
                     if(changed)
                     {
-                        FarmingHUD.SetMessage(CurrentImplement==ImplementMode.Plow?"تم حرث الأرض.":CurrentImplement==ImplementMode.Seeder?"تمت زراعة البذور آلياً.":"تم حصاد المحصول آلياً.");
+                        FarmingHUD.SetMessage(CurrentImplement==ImplementMode.Plow?"تم حرث الأرض.":CurrentImplement==ImplementMode.Seeder?"تمت زراعة البذور آلياً.":CurrentImplement==ImplementMode.Irrigator?"تم ري الأرض آلياً (20 لتر).":"تم حصاد المحصول آلياً.");
                         FarmingWorld.Instance.SaveGame();
                     }
                 }
