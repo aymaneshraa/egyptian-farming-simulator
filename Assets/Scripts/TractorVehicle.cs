@@ -154,7 +154,7 @@ public class TractorVehicle : MonoBehaviour
     {
         if(!IsDriven)return;
         if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.E)||FarmingHUD.MobileEnterVehicle){FarmingHUD.MobileEnterVehicle=false;ExitVehicle();return;}
-        if(Input.GetKeyDown(KeyCode.G))CycleImplement();
+        if(Input.GetKeyDown(KeyCode.G)||FarmingHUD.MobileCycleImplement){FarmingHUD.MobileCycleImplement=false;CycleImplement();}
         if(Input.GetKeyDown(KeyCode.F)||FarmingHUD.MobileCultivator){FarmingHUD.MobileCultivator=false;ToggleCultivator();}
 
         float input=Mathf.Abs(Input.GetAxisRaw("Vertical"))>.01f?Input.GetAxisRaw("Vertical"):FarmingHUD.MobileVertical;
