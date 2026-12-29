@@ -25,17 +25,20 @@ public class FarmerController : MonoBehaviour
     private void Update()
     {
         if (FarmingWorld.Instance == null || !gameObject.activeInHierarchy) return;
+        FarmingHUD.MobileInteract = false;
+        FarmingHUD.MobileEnterVehicle = false;
+        FarmingHUD.MobileCamera = false;
 
-        if (Input.GetKeyDown(KeyCode.V))
+        if (Input.GetKeyDown(KeyCode.V) || FarmingHUD.MobileCamera)
         {
             firstPerson = !firstPerson;
             SetCamera();
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) || FarmingHUD.MobileInteract)
             FarmingWorld.Instance.InteractNearest();
 
-        if (Input.GetKeyDown(KeyCode.Return) && FarmingWorld.Instance.Tractor != null &&
+        if ((Input.GetKeyDown(KeyCode.Return) || FarmingHUD.MobileEnterVehicle) && FarmingWorld.Instance.Tractor != null &&
             Vector3.Distance(transform.position, FarmingWorld.Instance.Tractor.transform.position) < 4f)
             FarmingWorld.Instance.Tractor.ToggleDriver(transform);
 
@@ -47,8 +50,9 @@ public class FarmerController : MonoBehaviour
         if (firstPerson || Mathf.Abs(mx) > 0.001f)
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
-        Vector3 move = transform.right * Input.GetAxis("Horizontal") +
-                       transform.forward * Input.GetAxis("Vertical");
+        float horizontal = Mathf.Abs(Input.GetAxisRaw("Horizontal")) > .01f ? Input.GetAxisRaw("Horizontal") : FarmingHUD.MobileHorizontal;
+        float vertical = Mathf.Abs(Input.GetAxisRaw("Vertical")) > .01f ? Input.GetAxisRaw("Vertical") : FarmingHUD.MobileVertical;
+        Vector3 move = transform.right * horizontal + transform.forward * vertical;
         controller.SimpleMove(move.normalized * moveSpeed);
 
         if (firstPerson && firstPersonCamera)
