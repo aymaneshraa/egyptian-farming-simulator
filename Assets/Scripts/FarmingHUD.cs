@@ -12,6 +12,7 @@ public class FarmingHUD : MonoBehaviour
     public static bool MobileEnterVehicle;
     public static bool MobileCultivator;
     public static bool MobileCamera;
+    public static bool MobileCycleImplement;
 
     public static void SetMessage(string value){message=value;timer=4f;}
     private void Update(){if(timer>0)timer-=Time.deltaTime;}
@@ -31,7 +32,7 @@ public class FarmingHUD : MonoBehaviour
         GUI.Box(new Rect(10,10,270*s,45*s),"الرصيد: "+FarmingWorld.Instance.Money+" جنيه",style);
         GUI.Box(new Rect(10,58,270*s,45*s),"المياه: "+FarmingWorld.Instance.WaterLiters+"/"+FarmingWorld.WaterCapacity+" لتر",style);
         GUI.Box(new Rect(10,106,290*s,42*s),"الوقت: "+GetClock()+" | E تفاعل | V كاميرا",style);
-        GUI.Box(new Rect(10,150,290*s,38*s),"Enter جرار | F محراث",style);
+        GUI.Box(new Rect(10,150,290*s,38*s),"Enter جرار | F تشغيل المعدة | G تغيير المعدة",style);
         float y=194*s,w=62*s,h=38*s;
         if(GUI.Button(new Rect(10,y,w,h),"قمح"))FarmingWorld.Instance.SelectCrop(0);
         if(GUI.Button(new Rect(76*s,y,w,h),"ذرة"))FarmingWorld.Instance.SelectCrop(1);
@@ -68,8 +69,9 @@ public class FarmingHUD : MonoBehaviour
             float right=Screen.width-92*s, actionY=Screen.height-255*s;
             if(GUI.Button(new Rect(right,actionY,78*s,54*s),"تفاعل"))MobileInteract=true;
             if(GUI.Button(new Rect(right,actionY+60*s,78*s,54*s),"جرار"))MobileEnterVehicle=true;
-            if(GUI.Button(new Rect(right,actionY+120*s,78*s,54*s),"محراث"))MobileCultivator=true;
+            if(GUI.Button(new Rect(right,actionY+120*s,78*s,54*s),"تشغيل"))MobileCultivator=true;
             if(GUI.Button(new Rect(right-88*s,actionY+120*s,78*s,54*s),"كاميرا"))MobileCamera=true;
+            if(GUI.Button(new Rect(right-88*s,actionY+60*s,78*s,54*s),"المعدة"))MobileCycleImplement=true;
         }
     }
 }
