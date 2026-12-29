@@ -23,6 +23,8 @@ public static class EgyptianFarmingMenu
 
         var worldObject = new GameObject("Farming World");
         var world = worldObject.AddComponent<FarmingWorld>();
+        var dayNight = worldObject.AddComponent<FarmDayNightCycle>();
+        dayNight.timeOfDay = 8f;
 
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Village Ground";
