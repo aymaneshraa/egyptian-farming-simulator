@@ -11,6 +11,8 @@ public class TractorVehicle : MonoBehaviour
 
     public bool IsDriven { get; private set; }
     public bool CultivatorEnabled { get; private set; }
+    public enum ImplementMode { Plow, Seeder, Harvester }
+    public ImplementMode CurrentImplement { get; private set; }
 
     private Transform driver;
     private Transform[] wheels;
@@ -113,7 +115,23 @@ public class TractorVehicle : MonoBehaviour
         if (!IsDriven) return;
         CultivatorEnabled=!CultivatorEnabled;
         if(cultivatorVisual) cultivatorVisual.gameObject.SetActive(CultivatorEnabled);
-        FarmingHUD.SetMessage(CultivatorEnabled?"تم إنزال المحراث وتشغيله.":"تم رفع المحراث.");
+        FarmingHUD.SetMessage(CultivatorEnabled?"تم تشغيل المعدة: "+GetImplementName():"تم رفع المعدة.");
+    }
+
+    public void CycleImplement()
+    {
+        CurrentImplement=(ImplementMode)(((int)CurrentImplement+1)%3);
+        FarmingHUD.SetMessage("المعدة المختارة: "+GetImplementName());
+    }
+
+    private string GetImplementName()
+    {
+        switch(CurrentImplement)
+        {
+            case ImplementMode.Seeder:return "ماكينة زراعة البذور";
+            case ImplementMode.Harvester:return "ماكينة الحصاد";
+            default:return "المحراث";
+        }
     }
 
     private void ExitVehicle()
@@ -136,6 +154,7 @@ public class TractorVehicle : MonoBehaviour
     {
         if(!IsDriven)return;
         if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.E)||FarmingHUD.MobileEnterVehicle){FarmingHUD.MobileEnterVehicle=false;ExitVehicle();return;}
+        if(Input.GetKeyDown(KeyCode.G))CycleImplement();
         if(Input.GetKeyDown(KeyCode.F)||FarmingHUD.MobileCultivator){FarmingHUD.MobileCultivator=false;ToggleCultivator();}
 
         float input=Mathf.Abs(Input.GetAxisRaw("Vertical"))>.01f?Input.GetAxisRaw("Vertical"):FarmingHUD.MobileVertical;
@@ -162,10 +181,18 @@ public class TractorVehicle : MonoBehaviour
                 foreach(Collider hit in Physics.OverlapSphere(center,2.2f))
                 {
                     FarmingPlot plot=hit.GetComponent<FarmingPlot>();
-                    if(plot&&plot.Plow())
+                    if(!plot||FarmingWorld.Instance==null)continue;
+                    bool changed=false;
+                    if(CurrentImplement==ImplementMode.Plow)
+                        changed=plot.Plow();
+                    else if(CurrentImplement==ImplementMode.Seeder)
+                        changed=plot.MachinePlant(ref FarmingWorld.Instance.Money,FarmingWorld.Instance.SelectedCrop);
+                    else if(CurrentImplement==ImplementMode.Harvester)
+                        changed=plot.MachineHarvest(ref FarmingWorld.Instance.Money);
+                    if(changed)
                     {
-                        FarmingHUD.SetMessage("تم حرث قطعة أرض جديدة.");
-                        if(FarmingWorld.Instance)FarmingWorld.Instance.SaveGame();
+                        FarmingHUD.SetMessage(CurrentImplement==ImplementMode.Plow?"تم حرث الأرض.":CurrentImplement==ImplementMode.Seeder?"تمت زراعة البذور آلياً.":"تم حصاد المحصول آلياً.");
+                        FarmingWorld.Instance.SaveGame();
                     }
                 }
             }
