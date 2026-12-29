@@ -25,6 +25,15 @@ public class FarmingPlot : MonoBehaviour {
   Refresh();
   return true;
  }
+ public bool MachineWater(ref int water)
+ {
+  if(stage!=Stage.Planted||water<20)return false;
+  water-=20;
+  stage=Stage.Watered;
+  growth=0;
+  Refresh();
+  return true;
+ }
  public bool MachineHarvest(ref int money)
  {
   if(stage!=Stage.Ready)return false;
