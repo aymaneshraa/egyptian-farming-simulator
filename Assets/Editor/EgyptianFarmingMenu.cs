@@ -10,6 +10,7 @@ public static class EgyptianFarmingMenu
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
         RenderSettings.ambientLight = new Color(.62f,.62f,.62f);
         var worldObject = new GameObject("Farming World");
         var world = worldObject.AddComponent<FarmingWorld>();
@@ -42,8 +43,10 @@ public static class EgyptianFarmingMenu
         Object.DestroyImmediate(farmer.GetComponent<CapsuleCollider>());
         var cc=farmer.AddComponent<CharacterController>(); cc.height=2; cc.radius=.4f;
         var control=farmer.AddComponent<FarmerController>();
-        var fp=new GameObject("First Person Camera").transform; fp.SetParent(farmer.transform); fp.localPosition=new Vector3(0,.65f,0);
-        var tp=new GameObject("Third Person Camera").AddComponent<Camera>(); tp.transform.position=farmer.transform.position+new Vector3(0,3,-5); tp.transform.LookAt(farmer.transform.position+Vector3.up);
+        var fpObject=new GameObject("First Person Camera"); fpObject.AddComponent<Camera>(); fpObject.tag="MainCamera";
+        var fp=fpObject.transform; fp.SetParent(farmer.transform); fp.localPosition=new Vector3(0,.65f,0);
+        var tpObject=new GameObject("Third Person Camera"); tpObject.AddComponent<Camera>(); tpObject.tag="Untagged";
+        var tp=tpObject.GetComponent<Camera>(); tp.transform.position=farmer.transform.position+new Vector3(0,3,-5); tp.transform.LookAt(farmer.transform.position+Vector3.up);
         control.firstPersonCamera=fp; control.thirdPersonCamera=tp.transform; world.Farmer=farmer.transform;
         var tractor=GameObject.CreatePrimitive(PrimitiveType.Cube); tractor.name="Prototype Tractor";
         tractor.transform.position=new Vector3(5,.8f,-5); tractor.transform.localScale=new Vector3(2.2f,1.5f,3.4f);
