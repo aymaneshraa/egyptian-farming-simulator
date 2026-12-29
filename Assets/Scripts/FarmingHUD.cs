@@ -5,8 +5,9 @@ public class FarmingHUD : MonoBehaviour {
  private void OnGUI(){if(FarmingWorld.Instance==null)return;float s=Mathf.Max(1f,Screen.width/1000f);if(style==null){style=new GUIStyle(GUI.skin.box);style.fontSize=Mathf.RoundToInt(17*s);style.alignment=TextAnchor.MiddleRight;style.normal.textColor=Color.white;}
  GUI.Box(new Rect(10,10,270*s,45*s),"الرصيد: "+FarmingWorld.Instance.Money+" جنيه",style);
  GUI.Box(new Rect(10,58,270*s,45*s),"المياه: "+FarmingWorld.Instance.WaterLiters+"/"+FarmingWorld.WaterCapacity+" لتر",style);
- GUI.Box(new Rect(10,106,290*s,42*s),"E تفاعل/ملء مياه | V كاميرا | Enter جرار | F محراث",style);
- float y=154*s,w=62*s,h=38*s;
+ GUI.Box(new Rect(10,106,290*s,42*s),"الوقت: "+GetClock()+" | E تفاعل | V كاميرا",style);
+ GUI.Box(new Rect(10,150,290*s,38*s),"Enter جرار | F محراث",style);
+ float y=194*s,w=62*s,h=38*s;
  if(GUI.Button(new Rect(10,y,w,h),"قمح"))FarmingWorld.Instance.SelectCrop(0);
  if(GUI.Button(new Rect(76*s,y,w,h),"ذرة"))FarmingWorld.Instance.SelectCrop(1);
  if(GUI.Button(new Rect(142*s,y,w,h),"أرز"))FarmingWorld.Instance.SelectCrop(2);
