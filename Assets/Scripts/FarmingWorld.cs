@@ -28,4 +28,6 @@ public class FarmingWorld : MonoBehaviour {
   return true;
  }
  public void SaveGame(){FarmingSaveSystem.Save(this);}
+ private void OnApplicationPause(bool paused){if(paused)SaveGame();}
+ private void OnApplicationQuit(){SaveGame();}
 }
