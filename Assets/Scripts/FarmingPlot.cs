@@ -12,6 +12,30 @@ public class FarmingPlot : MonoBehaviour {
   if(stage==Stage.Planted){if(water<20)return false;water-=20;stage=Stage.Watered;growth=0;Refresh();return true;}
   if(stage==Stage.Ready){money+=FarmMarketSystem.GetSellPrice(crop);stage=Stage.Unprepared;growth=0;if(cropVisual)Destroy(cropVisual.gameObject);cropVisual=null;Refresh();return true;} return false;
  }
+ public bool MachinePlant(ref int money,Crop selected)
+ {
+  if(stage!=Stage.Prepared)return false;
+  crop=selected;
+  int cost=FarmMarketSystem.GetSeedPrice(crop);
+  if(money<cost)return false;
+  money-=cost;
+  growthSeconds=crop==Crop.Rice?40f:crop==Crop.Cotton?35f:crop==Crop.Corn?30f:25f;
+  stage=Stage.Planted;
+  CreateCropVisual();
+  Refresh();
+  return true;
+ }
+ public bool MachineHarvest(ref int money)
+ {
+  if(stage!=Stage.Ready)return false;
+  money+=FarmMarketSystem.GetSellPrice(crop);
+  stage=Stage.Unprepared;
+  growth=0;
+  if(cropVisual)Destroy(cropVisual.gameObject);
+  cropVisual=null;
+  Refresh();
+  return true;
+ }
  public bool Interact(ref int money){int water=20;return Interact(ref money,ref water);}
  private void Update(){if(stage!=Stage.Watered)return;growth+=Time.deltaTime;if(cropVisual){float p=GrowthProgress;cropVisual.localScale=new Vector3(.8f,Mathf.Lerp(.2f,1.7f,p),.8f);cropVisual.localPosition=new Vector3(0,.15f+cropVisual.localScale.y*.5f,0);}if(growth>=growthSeconds){stage=Stage.Ready;Refresh();}}
  public void SetCrop(Crop selected){if(stage==Stage.Unprepared||stage==Stage.Prepared)crop=selected;}
