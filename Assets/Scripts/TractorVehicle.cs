@@ -135,11 +135,11 @@ public class TractorVehicle : MonoBehaviour
     private void Update()
     {
         if(!IsDriven)return;
-        if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.E)){ExitVehicle();return;}
-        if(Input.GetKeyDown(KeyCode.F))ToggleCultivator();
+        if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.E)||FarmingHUD.MobileEnterVehicle){FarmingHUD.MobileEnterVehicle=false;ExitVehicle();return;}
+        if(Input.GetKeyDown(KeyCode.F)||FarmingHUD.MobileCultivator){FarmingHUD.MobileCultivator=false;ToggleCultivator();}
 
-        float input=Input.GetAxisRaw("Vertical");
-        float steering=Input.GetAxisRaw("Horizontal");
+        float input=Mathf.Abs(Input.GetAxisRaw("Vertical"))>.01f?Input.GetAxisRaw("Vertical"):FarmingHUD.MobileVertical;
+        float steering=Mathf.Abs(Input.GetAxisRaw("Horizontal"))>.01f?Input.GetAxisRaw("Horizontal"):FarmingHUD.MobileHorizontal;
         float targetSpeed=input>=0?input*maxForwardSpeed:input*maxReverseSpeed;
         float rate=Mathf.Abs(targetSpeed)<Mathf.Abs(currentSpeed)?braking:acceleration;
         currentSpeed=Mathf.MoveTowards(currentSpeed,targetSpeed,rate*Time.deltaTime);
