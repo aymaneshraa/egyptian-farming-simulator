@@ -25,22 +25,26 @@ public class FarmerController : MonoBehaviour
     private void Update()
     {
         if (FarmingWorld.Instance == null || !gameObject.activeInHierarchy) return;
-        FarmingHUD.MobileInteract = false;
-        FarmingHUD.MobileEnterVehicle = false;
-        FarmingHUD.MobileCamera = false;
 
         if (Input.GetKeyDown(KeyCode.V) || FarmingHUD.MobileCamera)
         {
             firstPerson = !firstPerson;
             SetCamera();
+            FarmingHUD.MobileCamera = false;
         }
 
         if (Input.GetKeyDown(KeyCode.E) || FarmingHUD.MobileInteract)
+        {
             FarmingWorld.Instance.InteractNearest();
+            FarmingHUD.MobileInteract = false;
+        }
 
         if ((Input.GetKeyDown(KeyCode.Return) || FarmingHUD.MobileEnterVehicle) && FarmingWorld.Instance.Tractor != null &&
             Vector3.Distance(transform.position, FarmingWorld.Instance.Tractor.transform.position) < 4f)
+        {
             FarmingWorld.Instance.Tractor.ToggleDriver(transform);
+            FarmingHUD.MobileEnterVehicle = false;
+        }
 
         float mx = Input.GetAxis("Mouse X") * lookSpeed;
         float my = Input.GetAxis("Mouse Y") * lookSpeed;
