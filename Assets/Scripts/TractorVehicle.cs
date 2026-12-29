@@ -15,6 +15,7 @@ public class TractorVehicle : MonoBehaviour
     private Transform driver;
     private Transform[] wheels;
     private Transform cultivatorVisual;
+    private Camera drivingCamera;
     private float currentSpeed;
     private float plowTimer;
 
@@ -82,6 +83,14 @@ public class TractorVehicle : MonoBehaviour
             Destroy(tine.GetComponent<Collider>());
         }
         cultivatorVisual.gameObject.SetActive(false);
+
+        GameObject cameraObject = new GameObject("Tractor Driving Camera");
+        cameraObject.transform.SetParent(transform,false);
+        cameraObject.transform.localPosition = new Vector3(0f,3.2f,-6.5f);
+        cameraObject.transform.localRotation = Quaternion.Euler(18f,0f,0f);
+        drivingCamera = cameraObject.AddComponent<Camera>();
+        drivingCamera.fieldOfView = 65f;
+        drivingCamera.enabled = false;
     }
 
     public void ToggleDriver(Transform farmer)
@@ -92,6 +101,7 @@ public class TractorVehicle : MonoBehaviour
             driver=farmer;
             IsDriven=true;
             currentSpeed=0;
+            if(drivingCamera)drivingCamera.enabled=true;
             farmer.gameObject.SetActive(false);
             FarmingHUD.SetMessage("أنت الآن تقود الجرار. استخدم WASD و F للمحراث.");
         }
@@ -109,6 +119,7 @@ public class TractorVehicle : MonoBehaviour
     private void ExitVehicle()
     {
         IsDriven=false;
+        if(drivingCamera)drivingCamera.enabled=false;
         CultivatorEnabled=false;
         currentSpeed=0;
         if(cultivatorVisual)cultivatorVisual.gameObject.SetActive(false);
